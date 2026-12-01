@@ -137,6 +137,19 @@ class AiTraceRecordingTest {
     }
 
     @Test
+    void aFailedReplyIsHandedOverAndSomeoneIsAlerted() {
+        UUID asked = customerAsks("Do you have this ring in size 7?");
+
+        aiReplyService.escalateAfterFailure(asked, EscalationReasons.NO_REPLY);
+
+        ConversationThread thread = messages.findWithThreadById(asked).orElseThrow().getThread();
+        assertEquals(ThreadStatus.OPEN_FOR_AGENT, threads.findById(thread.getId()).orElseThrow().getStatus());
+        List<String> steps = titles(asked);
+        assertTrue(steps.contains("Alert the staff member") || steps.contains("Alert the tenant and admins"),
+                "a failed reply must still reach a person: " + steps);
+    }
+
+    @Test
     void anAnswerFinishedAfterStaffResolvedTheConversationIsNotSent() {
         UUID asked = customerAsks("Is the shop open on Saturday?");
         UUID threadId = messages.findWithThreadById(asked).orElseThrow().getThread().getId();
@@ -318,6 +331,10 @@ class AiTraceRecordingTest {
         users.setAvailability(quiet.getId(), Availability.AVAILABLE, now);
         users.touchLastSeen(quiet.getId(), now);
         User fresh = users.findById(quiet.getId()).orElseThrow();
+        // Set on the entity too: the bulk updates above bypass the cached instance, and saving it
+        // would write back its old last-seen time (the test then passed only when that was recent).
+        fresh.setAvailability(Availability.AVAILABLE);
+        fresh.setLastSeenAt(now);
         fresh.setEmailAlerts(false);
         // On shift all week, so the test does not depend on the clock: outside their real
         // hours (an evening run) routing found nobody and the test failed.

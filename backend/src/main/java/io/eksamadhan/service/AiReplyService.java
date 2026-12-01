@@ -1215,9 +1215,15 @@ public class AiReplyService {
         trace.begin(messageId);
         trace.here(TraceRecorder.Kind.ERROR, "The reply failed", reason, null, null);
         try {
-            messageRepository.findWithThreadById(messageId)
-                    .map(SocialMessage::getThread)
-                    .ifPresent(thread -> escalate(thread, null, null, reason));
+            // With its page and customer, so routing picks someone, they are alerted and the
+            // customer is told; without them nobody heard about these handovers (9 of 57 by 1 Dec).
+            messageRepository.findWithThreadById(messageId).ifPresent(message -> {
+                ConversationThread thread = message.getThread();
+                if (thread == null) return;
+                SocialPage page = thread.getSocialPage() == null ? null
+                        : pageRepository.findWithOrganizationById(thread.getSocialPage().getId()).orElse(null);
+                escalate(thread, page, message.getSenderId(), reason);
+            });
         } catch (Exception e) {
             log.error("Could not escalate after a failed AI reply", e);
         } finally {
