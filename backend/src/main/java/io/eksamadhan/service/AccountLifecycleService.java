@@ -290,13 +290,20 @@ public class AccountLifecycleService {
     /**
      * Step 4 done: delete. Refused unless the server's record says every step before it happened.
      * Alerts and the receipt go out first, while there is still a name and an address to use.
+     * Refusals do not roll back: going back to the first step when the successor has left must stick.
      */
-    @Transactional
+    @Transactional(noRollbackFor = ResponseStatusException.class)
     public void delete(User me) {
         AccountDeletionChallenge c = current(me)
                 .orElseThrow(() -> bad(HttpStatus.FORBIDDEN, "Finish the steps before deleting the account"));
         if (c.getStage() != FINAL) throw bad(HttpStatus.FORBIDDEN, "Finish the steps before deleting the account");
-        if (!canDelete(me)) throw bad(HttpStatus.CONFLICT, whyNot(me));
+        if (!canDelete(me)) {
+            // Nobody left to take over (the chosen person left meanwhile): back to the first step.
+            c.setStage(READ);
+            c.setSuccessorId(null);
+            challenges.save(c);
+            throw bad(HttpStatus.CONFLICT, whyNot(me));
+        }
 
         User fresh = users.findWithOrganizationById(me.getId()).orElseThrow();
         String name = fullName(fresh);

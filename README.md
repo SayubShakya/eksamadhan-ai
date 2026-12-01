@@ -77,7 +77,8 @@ cp backend/.env.example backend/.env   # fill in the keys you have
 ./run.sh                               # database, backend :8080, dashboard :5174
 ```
 
-Tests: `cd backend && ./mvnw test` (212 tests). Connecting real Facebook, Instagram or WhatsApp
+Tests: `cd backend && ./mvnw test` (210 tests; 2 more, which call the live models, run with
+`-Pevaluation`). Connecting real Facebook, Instagram or WhatsApp
 accounts needs a Meta developer app: see [META_SETUP.md](META_SETUP.md).
 
 ## Targets and results

@@ -80,7 +80,7 @@ These work in the full system but need accounts that cannot be shipped in a pack
 | Sign in with Google | A Firebase project |
 | Emails (invitations, password reset) | A Resend key; without it the links are shown on screen |
 | Push notifications on a phone | A public HTTPS address (for example a Cloudflare tunnel) |
-| AI answers | An OpenRouter key, or Ollama running on this computer with `AI_CHAT_PROVIDER=local` |
+| AI answers | An OpenRouter key (the knowledge search always uses it); the replies themselves can come from Ollama on this computer instead, with `AI_CHAT_PROVIDER=local` |
 
 ## 7. If something goes wrong
 
