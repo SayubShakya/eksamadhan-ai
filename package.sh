@@ -29,6 +29,17 @@ cp INSTALL.md USER_GUIDE.md "$OUT/$NAME/guides/"
 [ -f "$POSTER" ] && cp "$POSTER" "$OUT/$NAME/poster/EkSamadhan-AI-poster.pdf" || echo "Note: poster not found, folder left empty"
 [ -d docs/app-screenshots ] && cp docs/app-screenshots/*.png "$OUT/$NAME/screenshots/" 2>/dev/null || true
 
+# Evidence for the report (docs/ is kept out of git, so it is copied here instead): test runs,
+# accuracy runs, survey, figures, the design diagrams and the architecture reference.
+E="$OUT/$NAME/evidence"
+mkdir -p "$E"
+if [ -d docs/evaluation ]; then
+  cp -R docs/evaluation "$E/evaluation"
+  rm -f "$E"/evaluation/TEST-ONLY-*
+fi
+[ -d docs/system-design/draw.io ] && mkdir -p "$E/system-design" && cp -R docs/system-design/draw.io docs/system-design/new-system-design "$E/system-design/"
+[ -f docs/architecture.md ] && cp docs/architecture.md "$E/"
+
 # A last check that no settings file or key slipped in.
 if find "$OUT/$NAME" -name ".env" -o -name "*.pem" -o -name "*firebase-adminsdk*" | grep -q .; then
   echo "Stopped: a secrets file is in the package." >&2; exit 1
@@ -51,6 +62,7 @@ Contents
   poster/       the A1 poster
   screenshots/  every screen of the working application
   guides/       installation guide and user guide
+  evidence/     test results, accuracy and load tests, survey, diagrams, architecture
 
 Quick start (needs Docker Desktop)
   cd source
